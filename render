@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: karthi-fancy-store
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: ./public
+    autoDeployTrigger: "off"

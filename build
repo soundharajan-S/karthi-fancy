@@ -1,0 +1,56 @@
+from PIL import Image, ImageDraw as D, ImageFont
+F='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+W,Y,K='white','#ffd23f','#2b1b3d'
+items=[('fancy','Fancy Items','Bangles, chains and earrings','#b5179e'),
+('footwear','Footwear','Chappals, sandals and shoes','#1d4ed8'),
+('icecream','Ice Cream','Cool treats for everyone','#e8457c'),
+('stationery','Stationery','For school and office','#0f766e'),
+('gifts','Gifts','For every celebration','#c62828'),
+('clothes','Clothes','Wear for the whole family','#6d28d9'),
+('grocery','Grocery','Daily needs for your home','#2e7d32'),
+('cleaning','Brooms and Mops','Keep your home clean','#c2570c')]
+def art(d,k):
+    if k=='fancy':
+        for x,c in ((390,Y),(540,W),(690,'#7ee8fa')): d.ellipse((x-150,330,x+150,630),outline=c,width=34)
+    if k=='footwear':
+        d.polygon([(260,380),(440,380),(560,500),(800,540),(820,640),(260,640)],fill=W); d.rectangle((260,640,820,690),fill=Y)
+    if k=='icecream':
+        d.polygon([(410,500),(670,500),(540,760)],fill='#e0a458')
+        for b,c in (((390,370,560,540),'#fff1c1'),((520,370,690,540),'#8ed1b2'),((455,260,625,430),W)): d.ellipse(b,fill=c)
+    if k=='stationery':
+        d.rounded_rectangle((300,280,650,720),20,fill=W)
+        for y in range(360,680,60): d.line((340,y,610,y),fill='#94a3b8',width=8)
+        d.rectangle((700,300,780,640),fill=Y); d.polygon([(700,640),(780,640),(740,730)],fill='#f1c9a5')
+    if k=='gifts':
+        d.rectangle((340,450,740,730),fill=W); d.rectangle((310,390,770,460),fill=W); d.rectangle((510,390,570,730),fill=Y)
+        for b in ((400,290,540,400),(540,290,680,400)): d.ellipse(b,outline=Y,width=28)
+    if k=='clothes':
+        d.polygon([(420,300),(480,300),(540,350),(600,300),(660,300),(820,420),(750,520),(690,480),(690,740),(390,740),(390,480),(330,520),(260,420)],fill=W)
+    if k=='grocery':
+        d.ellipse((370,300,500,470),fill='#ef4444'); d.ellipse((480,270,610,470),fill=Y); d.ellipse((590,310,710,470),fill='#f97316')
+        d.polygon([(330,420),(750,420),(700,740),(380,740)],fill='#d9a066')
+    if k=='cleaning':
+        for x in (380,700): d.line((x,260,x,580),fill=Y,width=30)
+        d.polygon([(340,540),(420,540),(500,750),(260,750)],fill=W)
+        for i in range(-5,6): d.line((700,560,700+i*24,750),fill=W,width=12)
+def text(d,y,s,size,c):
+    f=ImageFont.truetype(F,size)
+    while d.textlength(s,font=f)>980: size-=2; f=ImageFont.truetype(F,size)
+    d.text((540,y),s,font=f,fill=c,anchor='mm')
+cards=''
+for k,n,t,c in items:
+    im=Image.new('RGB',(1080,1080),c); d=D.Draw(im)
+    text(d,90,'Karthi Fancy Store',72,Y); text(d,180,n,88,W); art(d,k)
+    text(d,830,t,46,W); d.rectangle((0,920,1080,1080),fill=K); text(d,968,'Villupuram, Tamil Nadu - 607209',40,W); text(d,1032,'Call: 87780 41878',48,Y)
+    im.save(f'public/ads/{k}.png')
+    cards+=f'<figure><img src="ads/{k}.png" alt="{n} at Karthi Fancy Store: {t}" width="1080" height="1080"><figcaption><a href="ads/{k}.png" download>Download {n} ad</a></figcaption></figure>\n'
+open('public/index.html','w').write(f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Karthi Fancy Store, Villupuram</title>
+<style>body{{margin:0;font-family:system-ui,sans-serif;background:#fffaf0;color:{K}}}
+header{{background:{K};color:#fff;padding:48px 20px;text-align:center;border-bottom:10px solid {Y}}}
+h1{{margin:0;color:{Y};font-size:clamp(2rem,8vw,4rem)}}
+main{{max-width:1100px;margin:auto;padding:24px 16px;display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
+figure{{margin:0}}img{{width:100%;height:auto;border-radius:10px}}a{{color:{K};font-weight:600}}
+footer{{text-align:center;padding:24px}}</style></head><body>
+<header><h1>Karthi Fancy Store</h1><p>Fancy items, footwear, ice cream, gifts, clothes, grocery and more in Villupuram</p></header>
+<main>{cards}</main><footer>Visit us: Villupuram, Tamil Nadu - 607209<p><a href="tel:+918778041878">Call 87780 41878</a></p><p><a href="mailto:soundharajan.03@gmail.com">soundharajan.03@gmail.com</a></p></footer></body></html>''')
